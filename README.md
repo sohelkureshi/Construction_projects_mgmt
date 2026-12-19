@@ -33,10 +33,11 @@ All application source files use JavaScript.
 
 ## Setup
 
-1. Install dependencies from the repository root:
+1. Install each application's dependencies in its own folder:
 
    ```bash
-   npm install
+   cd backend && npm install
+   cd ../frontend && npm install
    ```
 
 2. Add the following settings to `backend/.env`:
@@ -50,8 +51,8 @@ All application source files use JavaScript.
 3. Start the backend and frontend in separate terminals:
 
    ```bash
-   npm run dev:backend
-   npm run dev:frontend
+   cd backend && npm run dev
+   cd frontend && npm run dev
    ```
 
    Open the Vite address shown in the frontend terminal (normally `http://localhost:5173`). The frontend proxies API and authentication requests to the backend on port 3000.
@@ -59,8 +60,8 @@ All application source files use JavaScript.
 4. For a single server deployment, build the frontend and start the backend:
 
    ```bash
-   npm run build
-   npm start
+   cd frontend && npm run build
+   cd ../backend && npm start
    ```
 
    The backend serves the built React application and the JSON API. Set `PORT`, `MONGO_URI`, and `JWT_SECRET` in the deployment environment.
