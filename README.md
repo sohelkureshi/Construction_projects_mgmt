@@ -109,16 +109,22 @@ npm install
 
 ### **3. Configure Environment Variables**
 
-Create a `.env` file and add:
+Add the following settings to `.env` in the repository root or to `backend/.env`:
 
 ```
 PORT=3000
 MONGO_URI=<your-mongodb-url>
+JWT_SECRET=<your-jwt-secret>
 SESSION_SECRET=<secure-session-key>
 CLOUDINARY_CLOUD_NAME=<cloudinary-name>
 CLOUDINARY_API_KEY=<cloudinary-key>
 CLOUDINARY_API_SECRET=<cloudinary-secret>
 ```
+
+The root `.env` takes precedence when both files define the same setting. If
+`MONGO_URI` is omitted, the app connects to a local MongoDB database at
+`mongodb://127.0.0.1:27017/construction_projects`; make sure MongoDB is running
+locally in that case.
 
 ### **4. Start the Application**
 

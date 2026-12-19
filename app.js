@@ -1,11 +1,15 @@
 const express = require("express");
 const mongoose = require("mongoose");
-require("dotenv").config();
+const dotenv = require("dotenv");
 const ejsMate = require("ejs-mate");
 const methodOverride = require("method-override");
 const path = require("path");
 const cookieParser = require("cookie-parser");
 const jwt = require("jsonwebtoken");
+
+// Load the root .env first, then use backend/.env for settings not defined there.
+dotenv.config({ path: path.join(__dirname, ".env") });
+dotenv.config({ path: path.join(__dirname, "backend", ".env") });
 
 const adminRoutes = require("./routes/admin");
 const projectroutes = require("./routes/project");
@@ -31,9 +35,11 @@ app.set('io', io);
 
 // --- END SOCKET.IO SETUP ---
 
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log("Connected to MongoDB Atlas!"))
-  .catch(error => console.error("Initial connection error:", error));
+const mongoUri = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/construction_projects";
+
+mongoose.connect(mongoUri)
+  .then(() => console.log("Connected to MongoDB!"))
+  .catch(error => console.error("Initial MongoDB connection error:", error.message));
 
 const db = mongoose.connection;
 db.on("error", console.error.bind(console, "Ongoing connection error:"));
@@ -130,5 +136,4 @@ io.on('connection', (socket) => {
 // --- END SOCKET.IO ---
 
 const PORT = process.env.PORT || 3000;
-// IMPORTANT: Listen on all interfaces so mobile can connect!
-server.listen(PORT, '0.0.0.0', () => console.log(`Server started on port ${PORT}!`));
+server.listen(PORT, () => console.log(`Server started at http://localhost:${PORT}`));
