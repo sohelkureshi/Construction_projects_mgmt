@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import ProjectSubnav from "../components/ProjectSubnav";
 import { api } from "../services/api";
@@ -27,7 +27,7 @@ export default function DocumentsPage() {
   }
   useEffect(() => { refresh(); }, [id]);
   if (loading) return <div className="empty-state">Loading project documents...</div>;
-  return <><ProjectSubnav projectId={id} project={project} /><div className="page-heading"><div><span className="eyebrow">SHARED FILES</span><h1>Project documents</h1><p>Drawings and tender links for {project?.title || "this project"}.</p></div><Link className="button button-outline" to={`/projects/${id}`}>Back to project</Link></div>{error && <div className="form-error">{error}</div>}
+  return <div className="project-workspace-layout"><ProjectSubnav projectId={id} project={project} /><div className="project-workspace-content"><div className="page-heading"><div><span className="eyebrow">SHARED FILES</span><h1>Project documents</h1><p>Drawings and tender links for {project?.title || "this project"}.</p></div></div>{error && <div className="form-error">{error}</div>}
     <div className="document-sections"><DocumentSection title="Drawings" kind="drawings" entries={drawings} canAdd={canAdd} setError={setError} onAdded={{ projectId: id, refresh }} /><DocumentSection title="Tender documents" kind="tenders" entries={tenders} canAdd={canAdd} setError={setError} onAdded={{ projectId: id, refresh }} /></div>
-  </>;
+  </div></div>;
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { api } from "../services/api";
+import ProjectSubnav from "../components/ProjectSubnav";
 
 export default function ProjectDetailPage() {
   const { id } = useParams();
@@ -47,7 +48,9 @@ export default function ProjectDetailPage() {
   if (error && !project) return <div className="empty-state"><strong>We could not load this project.</strong><span>{error}</span><Link to="/projects" className="button button-outline">Back to projects</Link></div>;
   if (!project) return <div className="empty-state">Loading project...</div>;
 
-  return <>
+  return <div className="project-workspace-layout">
+    <ProjectSubnav projectId={id} project={project} />
+    <div className="project-workspace-content">
     <div className="detail-back"><Link to="/projects">All projects</Link></div>
     <div className="page-heading detail-heading">
       <div><span className="eyebrow">PROJECT OVERVIEW</span><h1>{project.title}</h1><p>{project.location} <span className="separator-dot">|</span> {project.company}</p></div>
@@ -74,7 +77,7 @@ export default function ProjectDetailPage() {
         <article className="detail-panel"><span className="eyebrow">CURRENT STATUS</span><div className="detail-status"><span className={`status-pill ${project.status?.toLowerCase() === "completed" ? "done" : "active"}`}>{project.status}</span></div><div className="detail-stat"><small>SUPERVISOR</small><strong>{project.supervisor}</strong></div><div className="detail-stat"><small>PLANNED DURATION</small><strong>{project.duration}</strong></div></article>
       </div>
       <div className="detail-panel schedule-panel"><span className="eyebrow">PROJECT TIMELINE</span><h2>Key dates</h2><div className="schedule-grid"><div><small>START DATE</small><strong>{project.startDate ? new Date(project.startDate).toLocaleDateString() : "Not set"}</strong></div><div><small>EXPECTED COMPLETION</small><strong>{project.expectedDate ? new Date(project.expectedDate).toLocaleDateString() : "Not set"}</strong></div></div></div>
-      <div className="detail-panel tools-panel"><span className="eyebrow">PROJECT WORK</span><h2>Project tools</h2><div className="tool-links"><Link to={`/projects/${id}/progress`}>Progress and tasks</Link><Link to={`/projects/${id}/billing`}>Billing records</Link><Link to={`/projects/${id}/comments`}>Team comments</Link><Link to={`/projects/${id}/documents`}>Project documents</Link></div></div>
     </>}
-  </>;
+    </div>
+  </div>;
 }
