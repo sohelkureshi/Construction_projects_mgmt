@@ -1,192 +1,72 @@
+# Construction Projects Management
 
-# **Construction Projects Management System**
+A project workspace for construction teams to manage project information, delivery status, progress, billing, comments, and shared documents.
 
-A full-stack web application designed to efficiently manage construction projects, including progress tracking, billing, document storage, and team collaboration.
+## Structure
 
-Live Demo :- https://construction-projects-mgmt.onrender.com/
-
----
-
-## **Project Overview**
-
-This application enables construction teams to manage multiple projects from a centralized platform.
-Users can log in (selecting a role), create projects, assign tasks, upload documents (such as drawings or tenders), and track billing records.
-
-The system supports **role-based access control**, allowing specific permissions for Managers, Engineers, Contractors, and Guests.
-
----
-
-## **Features**
-
-* Secure user authentication and role-based access
-* Project creation and workflow management
-* Progress and activity tracking
-* Secure Cloudinary-based document uploads
-* Billing workflow: created by **Manager** → approved/rejected by **Senior Manager**
-* Server-rendered dynamic dashboards using EJS
-* Team collaboration and project-restricted access
-
----
-
-## **Technology Stack**
-
-### **Backend**
-
-* Node.js
-* Express.js
-* MongoDB (Mongoose)
-* Cloudinary API
-* dotenv
-
-### **Frontend**
-
-* EJS templating engine
-* CSS (custom styling)
-* Client-side JavaScript
-
----
-
-## **Folder Structure**
-
-```
-Construction_projects_mgmt/
-├─ cloudinary/            -> Cloudinary config and upload utilities
-├─ middleware/            -> Authentication and role validation middleware
-├─ model/                 -> Schemas: User, Project, Task, Billing
-├─ public/                -> Static files (CSS, JS, images)
-├─ routes/                -> Route handlers (auth, project, billing)
-├─ views/                 -> UI templates (dashboard, login, forms)
-├─ .gitignore
-├─ LICENSE
-├─ README.md
-├─ app.js                 -> Application entry point
-├─ package.json
-├─ package-lock.json
-├─ requirements.txt       -> Optional supporting dependency list
+```text
+frontend/                 React, Redux Toolkit, and Vite application
+  src/
+    app/                  Redux store
+    components/           Shared interface components
+    features/             Authentication and project state
+    pages/                Route-level screens
+    services/             API client
+    styles.css            Application styles
+backend/                  Express and MongoDB application
+  src/
+    config/               Runtime configuration
+    controllers/           Request handlers
+    middleware/            Authentication and authorization
+    model/                 Mongoose models
+    routes/                 API and authentication routes
+    services/               Data and business operations
+    public/images/           Shared image assets
 ```
 
----
+All application source files use JavaScript.
 
-## **System Workflow (High Level)**
+## Requirements
 
-1. **Initialization:**
-   `app.js` connects to MongoDB, loads environment variables, configures middleware, and initializes routing.
+- Node.js 20 or later
+- MongoDB
 
-2. **Authentication:**
-   Users register or log in, and permissions are assigned based on their role.
+## Setup
 
-3. **Project Management:**
-   Authorized users can create projects, define timelines, assign team members, and set budgets.
+1. Install dependencies from the repository root:
 
-4. **Task Management:**
-   Tasks are created under projects and updated by responsible users.
+   ```bash
+   npm install
+   ```
 
-5. **Document Storage:**
-   Documents uploaded via Cloudinary generate secure URLs stored in MongoDB.
+2. Add the following settings to `backend/.env`:
 
-6. **Billing:**
-   Billing requests are created and then approved or rejected by a senior manager.
+   ```env
+   PORT=3000
+   MONGO_URI=mongodb://127.0.0.1:27017/construction_projects
+   JWT_SECRET=replace-with-a-long-random-secret
+   ```
 
-7. **Dashboard & Reports:**
-   Users view measurable project progress, billing history, and workflow insights.
+3. Start the backend and frontend in separate terminals:
 
----
+   ```bash
+   npm run dev:backend
+   npm run dev:frontend
+   ```
 
-## **Setup & Installation**
+   Open the Vite address shown in the frontend terminal (normally `http://localhost:5173`). The frontend proxies API and authentication requests to the backend on port 3000.
 
-### **1. Clone the Repository**
+4. For a single server deployment, build the frontend and start the backend:
 
-```bash
-git clone https://github.com/sohelkureshi/Construction_projects_mgmt.git
-cd Construction_projects_mgmt
-```
+   ```bash
+   npm run build
+   npm start
+   ```
 
-### **2. Install Dependencies**
+   The backend serves the built React application and the JSON API. Set `PORT`, `MONGO_URI`, and `JWT_SECRET` in the deployment environment.
 
-```bash
-npm install
-```
+## Workspace features
 
-### **3. Configure Environment Variables**
+The React application provides sign in and signup, a project overview and project management, progress task tracking, bill entry and approval, project comments, drawing and tender links, and admin account approval. Redux Toolkit manages account and project state; project workspace data is served by authenticated JSON endpoints under `/api`.
 
-Add the following settings to `.env` in the repository root or to `backend/.env`:
-
-```
-PORT=3000
-MONGO_URI=<your-mongodb-url>
-JWT_SECRET=<your-jwt-secret>
-SESSION_SECRET=<secure-session-key>
-CLOUDINARY_CLOUD_NAME=<cloudinary-name>
-CLOUDINARY_API_KEY=<cloudinary-key>
-CLOUDINARY_API_SECRET=<cloudinary-secret>
-```
-
-The root `.env` takes precedence when both files define the same setting. If
-`MONGO_URI` is omitted, the app connects to a local MongoDB database at
-`mongodb://127.0.0.1:27017/construction_projects`; make sure MongoDB is running
-locally in that case.
-
-### **4. Start the Application**
-
-```bash
-npm start
-```
-
-The server will run at:
-
-```
-http://localhost:3000
-```
-
----
-
-## **User Flow**
-
-1. Register or log in (role selection required, admin approval optional)
-2. Create or join a project
-3. Upload project-related documents
-4. Track progress and manage tasks
-5. Add billing entries → await approval
-6. Review dashboards and reports
-
----
-
-## **Troubleshooting**
-
-| Issue               | Cause                                      | Solution                                  |
-| ------------------- | ------------------------------------------ | ----------------------------------------- |
-| Server not starting | Missing `.env` or MongoDB connection issue | Verify environment variables              |
-| Upload failure      | Incorrect Cloudinary credentials           | Update `.env` values                      |
-| Access denied       | User role mismatch                         | Validate role configuration in middleware |
-
----
-
-## **Contributing**
-
-Contributions are welcome!
-
-Steps to contribute:
-
-1. Fork the repository
-2. Create a new branch
-3. Commit changes
-4. Submit a pull request with details
-
----
-
-## **License**
-
-This project is licensed under the **MIT License**.
-
----
-
-## **Contact**
-
-For issues, feedback, or suggestions, visit:
-
-```
-Email :- sohelkureshi138@gmail.com
-https://github.com/sohelkureshi/Construction_projects_mgmt
-```
-
----
+All browser routes are served by the React application. The previous EJS pages, their page scripts and styles, and their page routes have been removed so navigation stays in one interface.
