@@ -51,19 +51,47 @@ const listBills = withErrors(async (req, res) => {
   const bills = project.bills.map((bill, index) => ({ ...bill.toObject(), previous_amount: project.bills[index + 1]?.total_amount || 0 }));
   res.json({ bills });
 });
+const normalizeBillItems = (body) => {
+  const submittedItems = Array.isArray(body.items) ? body.items : [{ name: body.itemName, quantity: body.quantity, units: body.units, rate: body.rate }];
+  return submittedItems.map((item, index) => {
+    const quantity = Number(item.quantity);
+    const rate = Number(item.rate);
+    return { item_id: index + 1, name: item.name, quantity, units: item.units || "unit", rate, amount: quantity * rate };
+  });
+};
+const calculateBillAmounts = (items, clientPaid = 0) => {
+  const subtotal = items.reduce((sum, item) => sum + item.amount, 0);
+  const gstAmount = subtotal * 0.18;
+  const retentionAmount = subtotal * 0.05;
+  const tdsAmount = subtotal * 0.02;
+  const netPayable = subtotal + gstAmount - retentionAmount - tdsAmount;
+  const amountPaid = Math.min(Math.max(0, Number(clientPaid) || 0), netPayable);
+  return {
+    subtotal,
+    gst_amount: gstAmount,
+    retention_amount: retentionAmount,
+    tds_amount: tdsAmount,
+    total_amount: subtotal,
+    net_payable: netPayable,
+    amount_paid: amountPaid,
+    balance_due: netPayable - amountPaid
+  };
+};
 const createBill = withErrors(async (req, res) => {
   const project = await findProject(req.params.id);
   if (!project) return res.status(404).json({ message: "Project not found" });
-  const quantity = Number(req.body.quantity);
-  const rate = Number(req.body.rate);
-  const amount = quantity * rate;
+  const items = normalizeBillItems(req.body);
+  const isFinalBill = Boolean(req.body.isFinalBill);
+  const runningBillNumber = isFinalBill ? undefined : await Bill.countDocuments({ _id: { $in: project.bills }, is_final_bill: { $ne: true } }) + 1;
   const bill = await Bill.create({
     bill_id: project.bills.length + 1,
-    Bill_Name: req.body.name,
+    running_bill_number: runningBillNumber,
+    is_final_bill: isFinalBill,
+    Bill_Name: isFinalBill ? "Final Bill" : `Running Bill ${runningBillNumber}`,
     date: req.body.date || new Date(),
     status: false,
-    items: [{ item_id: 1, name: req.body.itemName, quantity, units: req.body.units || "unit", rate, amount }],
-    total_amount: amount,
+    items,
+    ...calculateBillAmounts(items, req.body.clientPaid),
     created_by: [{ name: req.user.name, role: req.user.role }]
   });
   project.bills.push(bill._id);
@@ -73,13 +101,19 @@ const createBill = withErrors(async (req, res) => {
 const updateBill = withErrors(async (req, res) => {
   const project = await findProject(req.params.id);
   if (!project || !project.bills.some((id) => id.equals(req.params.billId))) return res.status(404).json({ message: "Bill not found" });
-  const quantity = Number(req.body.quantity);
-  const rate = Number(req.body.rate);
+  const existingBill = await Bill.findById(req.params.billId);
+  if (!existingBill) return res.status(404).json({ message: "Bill not found" });
+  const items = normalizeBillItems(req.body);
+  const isFinalBill = Boolean(req.body.isFinalBill);
+  const nextRunningBillNumber = await Bill.countDocuments({ _id: { $in: project.bills, $ne: existingBill._id }, is_final_bill: { $ne: true } }) + 1;
+  const runningBillNumber = isFinalBill ? undefined : existingBill.running_bill_number || (!existingBill.is_final_bill ? existingBill.bill_id : nextRunningBillNumber);
   const bill = await Bill.findByIdAndUpdate(req.params.billId, {
-    Bill_Name: req.body.name,
+    running_bill_number: runningBillNumber,
+    is_final_bill: isFinalBill,
+    Bill_Name: isFinalBill ? "Final Bill" : `Running Bill ${runningBillNumber}`,
     date: req.body.date,
-    items: [{ item_id: 1, name: req.body.itemName, quantity, units: req.body.units || "unit", rate, amount: quantity * rate }],
-    total_amount: quantity * rate,
+    items,
+    ...calculateBillAmounts(items, req.body.clientPaid),
     created_by: [{ name: req.user.name, role: req.user.role }]
   }, { new: true, runValidators: true });
   if (!bill) return res.status(404).json({ message: "Bill not found" });
