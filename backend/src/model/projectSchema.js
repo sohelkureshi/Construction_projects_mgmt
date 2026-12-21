@@ -14,7 +14,6 @@ const projectSchema = new Schema({
   status: { type: String, required: true },
   startDate: Date,
   expectedDate: Date,
-  // progress: {type : Number, min : 0,max : 100},
 
   bills: [
     {
